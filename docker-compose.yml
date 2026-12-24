@@ -1,4 +1,4 @@
-name: jusnity-startup-hook-lab
+name: jusnity-startup-hook-lab-main
 
 x-app: &app
   build: ./app
