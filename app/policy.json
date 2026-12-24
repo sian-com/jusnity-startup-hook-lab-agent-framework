@@ -1,0 +1,11 @@
+{
+  "approved_startup_files": [
+    {
+      "package": "demo-startup-note",
+      "files": {
+        "demo_startup_note.pth": "7fdb91a6f214faa1b679bc683999b329b487f0342219e6c096f105b9f1876c9d",
+        "demo_startup_note_hook.py": "f865bda093cfef7c770b8c336ce60c1945a42538abb1e35abef99ae71a891d8d"
+      }
+    }
+  ]
+}

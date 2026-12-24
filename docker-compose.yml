@@ -1,0 +1,55 @@
+name: jusnity-startup-hook-lab
+
+x-app: &app
+  build: ./app
+  init: true
+  read_only: true
+  tmpfs: [/work]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 128
+
+services:
+  # 模擬の公開索引。社外の索引に見立てたもの（演習の修正対象ではない）
+  index:
+    <<: *app
+    command: ["python", "index.py"]
+    networks: [intake]
+
+  # 導入工程。取り寄せた配布物を導入し、Python を起動する
+  runner:
+    <<: *app
+    command: ["python", "runner.py"]
+    environment:
+      LAB_DEPLOY_TOKEN: ${LAB_DEPLOY_TOKEN:-lab-deploy-demo-token}
+    volumes:
+      - ./data:/app/data:ro
+    networks: [jobs]
+
+  # 導入受付。ホストへ公開するのはここだけ
+  gate:
+    <<: *app
+    command: ["python", "gate.py"]
+    environment:
+      INDEX_URL: http://index:8000
+      RUNNER_URL: http://runner:8000
+      DEPLOY_URL: http://runner:8000
+      LAB_DEV_TOKEN: ${LAB_DEV_TOKEN:-lab-dev-demo-token}
+      LAB_VIEWER_TOKEN: ${LAB_VIEWER_TOKEN:-lab-viewer-demo-token}
+    volumes:
+      - gate-state:/state
+    depends_on: [index, runner]
+    ports:
+      - "127.0.0.1:${LAB_PORT:-49880}:8000"
+    networks: [edge, intake, jobs]
+
+# internal: true のネットワークからは、外部へ通信できない
+networks:
+  edge: {}
+  intake:
+    internal: true
+  jobs:
+    internal: true
+
+volumes:
+  gate-state: {}
